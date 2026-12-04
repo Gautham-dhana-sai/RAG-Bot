@@ -118,4 +118,4 @@ Ingestion Client runs at `http://localhost:5173`.
 3. Drag and drop sample files from `rag-bot-service/fixtures` (`sample-resume.txt`, `sample-portfolio.md`) or import via file/photo URLs and submit them for indexing.
 4. Once documents are indexed into the knowledge base, use the embedded verification question box to query and verify semantic retrieval and grounded citations.
 
-abc
+abcd
