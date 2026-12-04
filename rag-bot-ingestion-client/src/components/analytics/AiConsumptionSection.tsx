@@ -154,6 +154,8 @@ export const AiConsumptionSection: React.FC<AiConsumptionSectionProps> = ({
               centerLabel="Total Tokens"
               centerValue={summary.totalTokens}
               emptyMessage="No tokens logged"
+              showCenterText={false}
+              hoverTooltip
             />
           </div>
         </div>
@@ -187,6 +189,8 @@ export const AiConsumptionSection: React.FC<AiConsumptionSectionProps> = ({
               centerLabel="Total Tokens"
               centerValue={summary.totalTokens}
               emptyMessage="No tokens logged"
+              showCenterText={false}
+              hoverTooltip
             />
           </div>
         </div>

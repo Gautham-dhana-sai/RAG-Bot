@@ -14,6 +14,8 @@ interface SvgDonutChartProps {
   centerLabel?: string;
   centerValue?: string | number;
   emptyMessage?: string;
+  showCenterText?: boolean;
+  hoverTooltip?: boolean;
 }
 
 export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
@@ -23,8 +25,14 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
   centerLabel = 'Total',
   centerValue,
   emptyMessage = 'No data recorded',
+  showCenterText = true,
+  hoverTooltip,
 }) => {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [isRingHovered, setIsRingHovered] = useState(false);
+  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
+
+  const enableHoverTooltip = hoverTooltip ?? !showCenterText;
 
   const total = data.reduce((acc, seg) => acc + (seg.value > 0 ? seg.value : 0), 0);
   const radius = (size - thickness) / 2;
@@ -55,6 +63,19 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
           minWidth: size,
           minHeight: size,
           flexShrink: 0,
+        }}
+        onMouseEnter={() => setIsRingHovered(true)}
+        onMouseLeave={() => {
+          setIsRingHovered(false);
+          setTooltipPos(null);
+        }}
+        onMouseMove={(e) => {
+          if (!enableHoverTooltip) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          setTooltipPos({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          });
         }}
       >
         <svg
@@ -107,6 +128,7 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
         </svg>
 
         {/* Center label (absolutely positioned over circle, prevents any layout overflow) */}
+        {showCenterText && (
         <div
           style={{
             position: 'absolute',
@@ -204,6 +226,67 @@ export const SvgDonutChart: React.FC<SvgDonutChartProps> = ({
             </>
           )}
         </div>
+        )}
+
+        {/* Hover Tooltip */}
+        {enableHoverTooltip && ((total > 0 && hoveredIdx !== null) || (total === 0 && isRingHovered)) && (
+          <div
+            style={{
+              position: 'absolute',
+              left: tooltipPos ? tooltipPos.x : size / 2,
+              top: tooltipPos ? Math.max(0, tooltipPos.y - 12) : size / 2,
+              transform: 'translate(-50%, -100%)',
+              backgroundColor: '#0f172a',
+              color: '#f8fafc',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              padding: '8px 12px',
+              borderRadius: 8,
+              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.22)',
+              fontSize: 12,
+              pointerEvents: 'none',
+              zIndex: 20,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {total === 0 ? (
+              <div style={{ color: '#cbd5e1', fontWeight: 500 }}>
+                {emptyMessage}
+              </div>
+            ) : (
+              hoveredIdx !== null && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        backgroundColor: data[hoveredIdx].color,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ fontWeight: 600, color: '#f8fafc' }}>
+                      {data[hoveredIdx].label}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: '#ffffff' }}>
+                      {data[hoveredIdx].value.toLocaleString()}
+                    </span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: data[hoveredIdx].color }}>
+                      {Math.round((data[hoveredIdx].value / total) * 100)}%
+                    </span>
+                  </div>
+                  {displayTotal !== undefined && (
+                    <div style={{ fontSize: 10, color: '#94a3b8', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 3, marginTop: 1 }}>
+                      {centerLabel}: {typeof displayTotal === 'number' ? displayTotal.toLocaleString() : displayTotal}
+                    </div>
+                  )}
+                </div>
+              )
+            )}
+          </div>
+        )}
       </div>
 
       {/* Legend */}
