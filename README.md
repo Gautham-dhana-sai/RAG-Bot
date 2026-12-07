@@ -117,3 +117,5 @@ Ingestion Client runs at `http://localhost:5173`.
 2. Connect with **1-click** using pre-configured profiles (`Alex Chen @ Acme Cloud`, `Dr. Jane Doe @ BioHealth Global`), or click **"Register New Workspace"** to provision your own tenant and portfolio. No manual UUIDs or API keys needed!
 3. Drag and drop sample files from `rag-bot-service/fixtures` (`sample-resume.txt`, `sample-portfolio.md`) or import via file/photo URLs and submit them for indexing.
 4. Once documents are indexed into the knowledge base, use the embedded verification question box to query and verify semantic retrieval and grounded citations.
+
+abc
